@@ -23,12 +23,11 @@ export function initHeroAnimation() {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (reduceMotion) {
+  if (reduceMotion || window.location.hash === '#footer') {
     gsap.set(wrap, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: 0, scale: INITIAL_SCALE });
     gsap.set(liberateSection, { opacity: 1 });
     gsap.set(liberateText, { opacity: 1, y: 0 });
     gsap.set(liberateLogoInner, { opacity: 1, rotation: 0 });
-    gsap.set([stage, scene, document.body], { backgroundColor: '#ffffff' });
     return;
   }
 
@@ -146,7 +145,6 @@ export function initHeroAnimation() {
         isAnimating = false;
         isCompleted = true;
         liberateSection!.classList.add('revealed');
-        gsap.set([stage, scene, document.body, document.documentElement], { backgroundColor: '#ffffff' });
         gsap.set(wrap!, { opacity: 0 });
         unlockScroll();
       },
@@ -198,15 +196,8 @@ export function initHeroAnimation() {
       PHASE2_START + 0.05,
     );
 
-    // Background transitions to solid white
-    tl.to(
-      [stage, scene, document.body],
-      { backgroundColor: '#ffffff', duration: PHASE2_DUR * 0.30, ease: 'none' },
-      PHASE2_START + PHASE2_DUR * 0.70,
-    );
-
-    // Dump wrapper once screen is solid white
-    tl.set(wrap!, { opacity: 0 }, PHASE2_START + PHASE2_DUR);
+    // Fade the takeover into the dark page before the tagline appears.
+    tl.to(wrap!, { opacity: 0, duration: 0.35 }, PHASE2_START + PHASE2_DUR - 0.35);
 
     // ── Phase 3: Logo turns inside its locked container on the right + becomes solid (#ababab) ──
     tl.set(liberateSection!, { opacity: 1 }, REVEAL_START);

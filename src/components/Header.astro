@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/sceptix-logo-white.png';
+const links = ['Projects', 'Events', 'Members'];
+---
+
+<header class="absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-page">
+  <a class="flex items-center" href="/" aria-label="Sceptix home">
+    <Image src={logo} alt="" width={40} height={40} />
+  </a>
+  <nav aria-label="Main" class="flex gap-3 sm:gap-8 uppercase">
+    {links.map(label => {
+      const path = '/' + label.toLowerCase();
+      return <a href={path} aria-current={Astro.url.pathname.replace(/\/$/, '') === path ? 'page' : undefined}>{label}</a>;
+    })}
+  </nav>
+</header>
+
+<style>
+  header { padding: 12px 3.3%; border-bottom: 1px solid var(--color-line); }
+  a { min-height: 44px; color: inherit; text-decoration: none; }
+  img { width: clamp(30px, 4vw, 40px); height: auto; }
+  nav a {
+    display: grid;
+    align-items: center;
+    font-size: clamp(.7rem, 1.25vw, 1.25rem);
+    letter-spacing: -.025em;
+    background: linear-gradient(currentColor, currentColor) left calc(50% + .8em) / 0 1px no-repeat;
+  }
+  nav a:is(:hover, :focus-visible, [aria-current]) { background-size: 100% 1px; }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a { transition: background-size .35s ease; }
+  }
+</style>

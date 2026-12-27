@@ -32,16 +32,9 @@ import logo from '../assets/sceptix-logo-white.png';
 </footer>
 
 <style>
-  @font-face {
-    font-family: Inter;
-    src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
-    font-weight: 100 900;
-    font-display: swap;
-  }
-
   footer {
     --rail: 17%;
-    --rule: #1d1d1d;
+    --rule: var(--color-line);
     display: grid;
     justify-items: center;
     padding: clamp(4rem, 9vw, 11rem) 3.3% 0;
@@ -96,7 +89,7 @@ import logo from '../assets/sceptix-logo-white.png';
     line-height: 1.2;
   }
   .details { margin-block: 6vw 5vw; }
-  small { font-size: inherit; color: #999; }
+  small { font-size: inherit; color: var(--color-muted); }
   p { margin: 0 0 1vw; font-size: max(.7rem, 1.35vw); }
   .wordmark { width: 100%; }
   .wordmark svg {

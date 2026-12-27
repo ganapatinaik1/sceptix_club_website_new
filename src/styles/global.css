@@ -1,0 +1,32 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme static {
+  --color-page: #000;
+  --color-ink: #fff;
+  --color-muted: #999;
+  --color-line: #1d1d1d;
+  --font-sans: Inter, sans-serif;
+  --font-heading: 'Space Grotesk Variable', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+body { margin: 0; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); }
+code, kbd, pre { font-family: var(--font-mono); }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
