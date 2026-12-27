@@ -87,6 +87,7 @@ import logo from '../assets/sceptix-logo-white.png';
   .contact { width: calc(100% - 2 * var(--rail)); }
   :is(.contact, .details) > :first-child { justify-self: start; text-align: left; }
   :is(.contact, .details) > :last-child { justify-self: end; }
+  a[target="_blank"] { font-size: clamp(.9375rem, 1.25vw, 1.25rem); }
   .email {
     text-transform: none;
     font-size: 3.65vw;
@@ -136,7 +137,7 @@ import logo from '../assets/sceptix-logo-white.png';
     a:is(:hover, :focus-visible) > span[aria-hidden] { transform: translate(2px, -2px); }
     .brand:is(:hover, :focus-visible) img { transform: scale(1.06); }
   }
-  @media (prefers-reduced-motion: reduce)/ {
+  @media (prefers-reduced-motion: reduce) {
     a:hover { text-decoration: underline; }
   }
 </style>
