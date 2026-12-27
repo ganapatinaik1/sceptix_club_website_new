@@ -31,33 +31,6 @@ import logo from '../assets/sceptix-logo-white.png';
   </div>
 </footer>
 
-<script>
-  import { gsap } from 'gsap';
-
-  const mark = document.querySelector<HTMLElement>('#footer .wordmark');
-  if (mark) {
-    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      const unfold = gsap.fromTo(mark, {
-        transformPerspective: 1100,
-        rotationX: -72,
-        opacity: 0,
-      }, {
-        rotationX: 0,
-        opacity: 1,
-        ease: 'power3.out',
-        duration: 1.15,
-        paused: true,
-      });
-      const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) unfold.play();
-        else unfold.pause(0);
-      });
-      observer.observe(mark);
-      return () => observer.disconnect();
-    });
-  }
-</script>
-
 <style>
   @font-face {
     font-family: Inter;
@@ -124,7 +97,7 @@ import logo from '../assets/sceptix-logo-white.png';
   .details { margin-block: 6vw 5vw; }
   small { font-size: inherit; color: #999; }
   p { margin: 0 0 1vw; font-size: max(.7rem, 1.35vw); }
-  .wordmark { width: 100%; transform-origin: top center; }
+  .wordmark { width: 100%; }
   .wordmark svg {
     width: 100%;
     fill: currentColor;
