@@ -9,18 +9,18 @@ import logo from '../assets/sceptix-logo-white.png';
   </a>
   <div class="contact">
     <a href="https://www.instagram.com/the_sceptix_club/" target="_blank" rel="noopener">
-      Instagram <span aria-hidden="true">↗</span>
+      <span>Instagram</span> <span aria-hidden="true">↗</span>
     </a>
-    <a class="email" href="mailto:sceptix@sjec.ac.in">sceptix@sjec.ac.in</a>
+    <a class="email" href="mailto:sceptix@sjec.ac.in"><span>sceptix@sjec.ac.in</span></a>
     <a href="https://www.linkedin.com/company/sceptix/" target="_blank" rel="noopener">
-      LinkedIn <span aria-hidden="true">↗</span>
+      <span>LinkedIn</span> <span aria-hidden="true">↗</span>
     </a>
   </div>
   <div class="details">
     <div>© {new Date().getFullYear()} Sceptix<br /><small>All rights reserved</small></div>
     <div>St Joseph Engineering College<br /><small>Mangaluru, India</small></div>
     <a href="https://github.com/sceptix-club" target="_blank" rel="noopener">
-      GitHub <span aria-hidden="true">↗</span>
+      <span>GitHub</span> <span aria-hidden="true">↗</span>
     </a>
   </div>
   <p>Free and Open Source Software Club</p>
@@ -28,6 +28,33 @@ import logo from '../assets/sceptix-logo-white.png';
     <text x="-8" y="165" textLength="1000" lengthAdjust="spacingAndGlyphs">SCEPTIX</text>
   </svg>
 </footer>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const mark = document.querySelector<SVGTextElement>('#footer .wordmark text');
+  if (mark) {
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      // Keep the SVG's kerning and responsive textLength while moving each baseline.
+      const letters = Array.from(mark.textContent ?? '', () => ({ y: 340 }));
+      const draw = () => mark.setAttribute('y', letters.map(letter => letter.y).join(' '));
+      draw();
+      const reveal = gsap.to(letters, {
+        y: 165, duration: 0.95, stagger: 0.065, ease: 'power4.out',
+        paused: true, onUpdate: draw,
+      });
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) reveal.play();
+        else reveal.pause(0, false);
+      });
+      observer.observe(mark.ownerSVGElement!);
+      return () => {
+        observer.disconnect();
+        mark.setAttribute('y', '165');
+      };
+    });
+  }
+</script>
 
 <style>
   @font-face {
@@ -71,10 +98,9 @@ import logo from '../assets/sceptix-logo-white.png';
     min-height: 44px;
     color: inherit;
     text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) left calc(50% + .8em) / 0 1px no-repeat;
   }
   a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-  .brand { background: none; margin-bottom: 2vw; }
+  .brand { margin-bottom: 2vw; }
   img { width: clamp(44px, 4vw, 64px); height: auto; }
   .contact, .details {
     width: 100%;
@@ -92,7 +118,6 @@ import logo from '../assets/sceptix-logo-white.png';
     font-weight: 400;
     letter-spacing: -.065em;
     line-height: 1.2;
-    background-position-y: bottom;
   }
   .details { margin-block: 6vw 5vw; }
   small { font-size: inherit; color: #999; }
@@ -104,6 +129,7 @@ import logo from '../assets/sceptix-logo-white.png';
     font-weight: 800;
     letter-spacing: -.045em;
     display: block;
+    overflow: hidden;
   }
   @media (max-width: 760px) {
     footer { --rail: 0%; }
@@ -115,10 +141,27 @@ import logo from '../assets/sceptix-logo-white.png';
     p { margin-bottom: .5rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    a { transition: background-size .3s ease, transform .3s ease; }
-    span { transition: transform .3s ease; }
-    a:is(:hover, :focus-visible) { background-size: 100% 1px; transform: translateY(-2px); }
-    a:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
-    .brand:hover { transform: scale(1.08); }
+    a span {
+      --shift: 0em;
+      line-height: 1.35;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: text-shadow .5s cubic-bezier(.22, 1, .36, 1);
+    }
+    a span[aria-hidden] { --shift: -1.35em; }
+    @media (forced-colors: none) {
+      a span {
+        color: transparent;
+        text-shadow: 0 0 #eee, var(--shift) 1.35em #eee;
+      }
+      a:is(:hover, :focus-visible) span {
+        text-shadow: calc(-1 * var(--shift)) -1.35em #eee, 0 0 #eee;
+      }
+    }
+    .brand img { transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+    .brand:is(:hover, :focus-visible) img { transform: rotate(-12deg) scale(1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a:hover { text-decoration: underline; }
   }
 </style>
