@@ -23,8 +23,7 @@ export function initHeroAnimation() {
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Direct footer links must reach the page without the intro locking the viewport.
-  if (reduceMotion || window.location.hash === '#footer') {
+  if (reduceMotion) {
     gsap.set(wrap, { xPercent: -50, yPercent: -50, x: 0, y: 0, rotation: 0, scale: INITIAL_SCALE });
     gsap.set(liberateSection, { opacity: 1 });
     gsap.set(liberateText, { opacity: 1, y: 0 });

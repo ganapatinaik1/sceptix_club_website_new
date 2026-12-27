@@ -16,18 +16,11 @@ import Footer from '../components/Footer.astro';
 	</head>
 	<body>
 		<slot />
-		<div class="footer-frame">
-			<Footer />
-		</div>
+		<Footer />
 	</body>
 </html>
 
 <style>
-	.footer-frame {
-		overflow: clip;
-		background: #000;
-	}
-
 	html,
 	body {
 		margin: 0;
