@@ -31,6 +31,33 @@ import logo from '../assets/sceptix-logo-white.png';
   </div>
 </footer>
 
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const footer = document.querySelector<HTMLElement>('#footer');
+  if (footer?.parentElement) {
+    const frame = footer.parentElement;
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      // Measure the stationary frame so the moving panel never shifts its own trigger.
+      gsap.fromTo(footer, {
+        y: () => -0.35 * Math.min(frame.offsetHeight, window.innerHeight),
+      }, {
+        y: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: frame,
+          start: 'top bottom',
+          end: () => '+=' + Math.min(frame.offsetHeight, window.innerHeight),
+          scrub: ScrollTrigger.isTouch === 1 ? true : 0.4,
+          invalidateOnRefresh: true,
+        },
+      });
+    });
+  }
+</script>
+
 <style>
   @font-face {
     font-family: Inter;
