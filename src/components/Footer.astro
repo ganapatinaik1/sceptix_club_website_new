@@ -9,50 +9,51 @@ import logo from '../assets/sceptix-logo-white.png';
   </a>
   <div class="contact">
     <a href="https://www.instagram.com/the_sceptix_club/" target="_blank" rel="noopener">
-      <span><span>Instagram</span></span> <span aria-hidden="true"><span>↗</span></span>
+      <span class="label">Instagram</span> <span aria-hidden="true">↗</span>
     </a>
-    <a class="email" href="mailto:sceptix@sjec.ac.in"><span><span>sceptix@sjec.ac.in</span></span></a>
+    <a class="email" href="mailto:sceptix@sjec.ac.in"><span class="label">sceptix@sjec.ac.in</span></a>
     <a href="https://www.linkedin.com/company/sceptix/" target="_blank" rel="noopener">
-      <span><span>LinkedIn</span></span> <span aria-hidden="true"><span>↗</span></span>
+      <span class="label">LinkedIn</span> <span aria-hidden="true">↗</span>
     </a>
   </div>
   <div class="details">
     <div>© {new Date().getFullYear()} Sceptix<br /><small>All rights reserved</small></div>
     <div>St Joseph Engineering College<br /><small>Mangaluru, India</small></div>
     <a href="https://github.com/sceptix-club" target="_blank" rel="noopener">
-      <span><span>GitHub</span></span> <span aria-hidden="true"><span>↗</span></span>
+      <span class="label">GitHub</span> <span aria-hidden="true">↗</span>
     </a>
   </div>
   <p>Free and Open Source Software Club</p>
-  <svg class="wordmark" viewBox="0 0 1000 172" role="img" aria-label="Sceptix">
-    <text x="-8" y="165" textLength="1000" lengthAdjust="spacingAndGlyphs">SCEPTIX</text>
-  </svg>
+  <div class="wordmark">
+    <svg viewBox="0 0 1000 172" role="img" aria-label="Sceptix">
+      <text x="-8" y="165" textLength="1000" lengthAdjust="spacingAndGlyphs">SCEPTIX</text>
+    </svg>
+  </div>
 </footer>
 
 <script>
   import { gsap } from 'gsap';
 
-  const mark = document.querySelector<SVGTextElement>('#footer .wordmark text');
+  const mark = document.querySelector<HTMLElement>('#footer .wordmark');
   if (mark) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-      // Keep the SVG's kerning and responsive textLength while moving each baseline.
-      const letters = Array.from(mark.textContent ?? '', () => ({ y: 340 }));
-      const draw = () => mark.setAttribute('y', letters.map(letter => letter.y).join(' '));
-      draw();
-      const reveal = gsap.to(letters, {
-        y: 165, duration: 1.2, stagger: 0.045,
-        ease: 'sine.inOut',
-        paused: true, onUpdate: draw,
+      const unfold = gsap.fromTo(mark, {
+        transformPerspective: 1100,
+        rotationX: -72,
+        opacity: 0,
+      }, {
+        rotationX: 0,
+        opacity: 1,
+        ease: 'power3.out',
+        duration: 1.15,
+        paused: true,
       });
       const observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) reveal.play();
-        else reveal.pause(0, false);
+        if (entry.isIntersecting) unfold.play();
+        else unfold.pause(0);
       });
-      observer.observe(mark.ownerSVGElement!);
-      return () => {
-        observer.disconnect();
-        mark.setAttribute('y', '165');
-      };
+      observer.observe(mark);
+      return () => observer.disconnect();
     });
   }
 </script>
@@ -123,7 +124,8 @@ import logo from '../assets/sceptix-logo-white.png';
   .details { margin-block: 6vw 5vw; }
   small { font-size: inherit; color: #999; }
   p { margin: 0 0 1vw; font-size: max(.7rem, 1.35vw); }
-  .wordmark {
+  .wordmark { width: 100%; transform-origin: top center; }
+  .wordmark svg {
     width: 100%;
     fill: currentColor;
     font-size: 220px;
@@ -141,28 +143,27 @@ import logo from '../assets/sceptix-logo-white.png';
     .details > :nth-child(2) { grid-area: 1 / 1 / 2 / -1; margin-bottom: 1rem; }
     p { margin-bottom: .5rem; }
   }
+  .label { position: relative; white-space: nowrap; }
   @media (prefers-reduced-motion: no-preference) {
-    a > span {
-      --shift: 0em;
-      line-height: 1.35;
-      overflow: hidden;
-      white-space: nowrap;
+    .label::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform .45s cubic-bezier(.65, 0, .25, 1);
     }
-    a span[aria-hidden] { --shift: -1.35em; }
-    @media (forced-colors: none) {
-      a span span {
-        display: block;
-        text-shadow: var(--shift) 1.35em currentColor;
-        transition: transform .55s cubic-bezier(.37, 0, .18, 1);
-      }
-      a:is(:hover, :focus-visible) span span {
-        transform: translate3d(calc(-1 * var(--shift)), -100%, 0);
-      }
+    a:is(:hover, :focus-visible) .label::after {
+      transform: scaleX(1);
+      transform-origin: left;
     }
-    .brand img { transition: transform .6s cubic-bezier(.37, 0, .18, 1); }
-    .brand:is(:hover, :focus-visible) img { transform: rotate(-8deg) scale(1.04); }
+    a > span[aria-hidden], .brand img { transition: transform .4s ease; }
+    a:is(:hover, :focus-visible) > span[aria-hidden] { transform: translate(2px, -2px); }
+    .brand:is(:hover, :focus-visible) img { transform: scale(1.06); }
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce)/ {
     a:hover { text-decoration: underline; }
   }
 </style>
