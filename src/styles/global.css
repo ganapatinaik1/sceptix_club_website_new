@@ -51,8 +51,8 @@ main small{color:var(--accent);text-transform:uppercase;font:12px var(--font-mon
 .wrap p{line-height:1.7;color:#bbb;max-width:65ch}
 .action{display:inline-block;margin:18px 10px 12px 0}
 .tiles,.filters{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0}
-.tile{box-sizing:border-box;flex:1 1 280px;background:#0f0f0f;border:1px solid #ffffff1f;padding:30px;transition:transform .35s,border-color .35s}
-a.tile:hover{transform:perspective(800px) rotateX(4deg) translateY(-5px);border-color:var(--accent)}
+.tile{box-sizing:border-box;flex:1 1 280px;background:#0f0f0f;border:1px solid #ffffff1f;padding:30px}
+a.tile:hover{border-color:var(--accent)}
 main h3{font-size:26px;line-height:1.1;margin:18px 0 8px}
 .event{padding:28px 0;border-bottom:1px solid #ffffff26}
 .action:hover,.filters [aria-pressed=true]{background:var(--paper);color:#111}
@@ -67,7 +67,7 @@ main h3{font-size:26px;line-height:1.1;margin:18px 0 8px}
  .git{padding:8px 12px}
 }
 @media(prefers-reduced-motion:no-preference){
- html{scroll-behavior:smooth}
+ html:not(.lenis){scroll-behavior:smooth}
 
  ::view-transition-group(pip),::view-transition-group(navigation){z-index:5;animation-duration:.48s}
  ::view-transition-old(root){animation:depart .66s cubic-bezier(.7,0,.2,1) both}
@@ -83,4 +83,3 @@ main h3{font-size:26px;line-height:1.1;margin:18px 0 8px}
  .git:hover,.filters button:hover{background:white;color:black}
  .action:hover,.git:hover{transform:translateY(-3px)}
 }
-@media(prefers-reduced-motion:reduce){.tile{transition:none}a.tile:hover{transform:none}}

@@ -1,0 +1,442 @@
+{
+  "welcome": [
+    {
+      "text": "Hello new coder",
+      "face": "happy",
+      "move": "wave"
+    },
+    {
+      "text": "Welcome to Sceptix",
+      "face": "stars",
+      "move": "nod"
+    },
+    {
+      "text": "Ready to code",
+      "face": "happy",
+      "move": "hop"
+    },
+    {
+      "text": "Join the free",
+      "face": "wink",
+      "move": "float"
+    }
+  ],
+  "grab": [
+    {
+      "text": "Hey put me down",
+      "face": "surprised",
+      "move": "wobble"
+    },
+    {
+      "text": "Whoa flying high",
+      "face": "dizzy",
+      "move": "bounce"
+    },
+    {
+      "text": "Free me now",
+      "face": "angry",
+      "move": "squash"
+    },
+    {
+      "text": "Elevated view",
+      "face": "curious",
+      "move": "tilt"
+    }
+  ],
+  "dizzy": [
+    {
+      "text": "Too much spin",
+      "face": "dizzy",
+      "move": "wobble"
+    },
+    {
+      "text": "Everything blur",
+      "face": "dizzy",
+      "move": "wobble"
+    },
+    {
+      "text": "System error spin",
+      "face": "dizzy",
+      "move": "wobble"
+    },
+    {
+      "text": "Rebooting logic",
+      "face": "dizzy",
+      "move": "wobble"
+    }
+  ],
+  "land": [
+    {
+      "text": "Safe landing",
+      "face": "happy",
+      "move": "still"
+    },
+    {
+      "text": "Gravity rules",
+      "face": "flat",
+      "move": "squash"
+    },
+    {
+      "text": "Back to work",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Earth again",
+      "face": "flat",
+      "move": "still"
+    }
+  ],
+  "hop": [
+    {
+      "text": "Boing",
+      "face": "happy",
+      "move": "hop"
+    },
+    {
+      "text": "Jump stack",
+      "face": "stars",
+      "move": "hop"
+    },
+    {
+      "text": "Up and up",
+      "face": "happy",
+      "move": "hop"
+    },
+    {
+      "text": "Higher logic",
+      "face": "happy",
+      "move": "hop"
+    }
+  ],
+  "love": [
+    {
+      "text": "My sprout glows",
+      "face": "hearts",
+      "move": "float"
+    },
+    {
+      "text": "Kernel update",
+      "face": "hearts",
+      "move": "wave"
+    },
+    {
+      "text": "Happy code",
+      "face": "hearts",
+      "move": "nod"
+    },
+    {
+      "text": "Love it",
+      "face": "hearts",
+      "move": "float"
+    }
+  ],
+  "spam": [
+    {
+      "text": "Too many tasks",
+      "face": "dizzy",
+      "move": "wobble"
+    },
+    {
+      "text": "Buffer overflow",
+      "face": "dizzy",
+      "move": "squash"
+    },
+    {
+      "text": "Please stop",
+      "face": "confused",
+      "move": "wobble"
+    },
+    {
+      "text": "Overloaded",
+      "face": "dizzy",
+      "move": "bounce"
+    }
+  ],
+  "pet": [
+    {
+      "text": "Nice stroke",
+      "face": "happy",
+      "move": "tilt"
+    },
+    {
+      "text": "Debugging joy",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Sprout tickled",
+      "face": "happy",
+      "move": "float"
+    },
+    {
+      "text": "Good human",
+      "face": "wink",
+      "move": "wave"
+    }
+  ],
+  "sleep": [
+    {
+      "text": "Suspending state",
+      "face": "sleepy",
+      "move": "still"
+    },
+    {
+      "text": "Idle timeout",
+      "face": "sleepy",
+      "move": "still"
+    },
+    {
+      "text": "Sleep mode",
+      "face": "sleepy",
+      "move": "still"
+    },
+    {
+      "text": "Zzz power save",
+      "face": "sleepy",
+      "move": "still"
+    }
+  ],
+  "wake": [
+    {
+      "text": "System online",
+      "face": "happy",
+      "move": "bounce"
+    },
+    {
+      "text": "Awake now",
+      "face": "happy",
+      "move": "wave"
+    },
+    {
+      "text": "Ready coder",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Rebooted",
+      "face": "happy",
+      "move": "hop"
+    }
+  ],
+  "spin": [
+    {
+      "text": "Club pride",
+      "face": "stars",
+      "move": "float"
+    },
+    {
+      "text": "Rotate assets",
+      "face": "happy",
+      "move": "tilt"
+    },
+    {
+      "text": "Logo magic",
+      "face": "curious",
+      "move": "nod"
+    },
+    {
+      "text": "Round and round",
+      "face": "dizzy",
+      "move": "wobble"
+    }
+  ],
+  "filter": [
+    {
+      "text": "Sorting list",
+      "face": "flat",
+      "move": "nod"
+    },
+    {
+      "text": "Search results",
+      "face": "curious",
+      "move": "tilt"
+    },
+    {
+      "text": "Data refined",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Clean code",
+      "face": "happy",
+      "move": "wave"
+    }
+  ],
+  "projects": [
+    {
+      "text": "See our builds",
+      "face": "happy",
+      "move": "wave"
+    },
+    {
+      "text": "Open source joy",
+      "face": "stars",
+      "move": "float"
+    },
+    {
+      "text": "What we made",
+      "face": "curious",
+      "move": "nod"
+    },
+    {
+      "text": "Code gallery",
+      "face": "happy",
+      "move": "tilt"
+    }
+  ],
+  "events": [
+    {
+      "text": "Game jam time",
+      "face": "stars",
+      "move": "bounce"
+    },
+    {
+      "text": "Join workshop",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Learn code",
+      "face": "happy",
+      "move": "wave"
+    },
+    {
+      "text": "Skill building",
+      "face": "happy",
+      "move": "float"
+    }
+  ],
+  "members": [
+    {
+      "text": "Meet the team",
+      "face": "happy",
+      "move": "wave"
+    },
+    {
+      "text": "Great humans",
+      "face": "hearts",
+      "move": "nod"
+    },
+    {
+      "text": "Club mates",
+      "face": "happy",
+      "move": "float"
+    },
+    {
+      "text": "The crew",
+      "face": "happy",
+      "move": "bounce"
+    }
+  ],
+  "keys": [
+    {
+      "text": "Walking code",
+      "face": "happy",
+      "move": "hop"
+    },
+    {
+      "text": "Moving along",
+      "face": "flat",
+      "move": "bounce"
+    },
+    {
+      "text": "Keyboard travel",
+      "face": "happy",
+      "move": "hop"
+    },
+    {
+      "text": "Arrow control",
+      "face": "flat",
+      "move": "nod"
+    }
+  ],
+  "edge": [
+    {
+      "text": "Watch wall",
+      "face": "surprised",
+      "move": "wobble"
+    },
+    {
+      "text": "End of screen",
+      "face": "flat",
+      "move": "still"
+    },
+    {
+      "text": "Viewport limit",
+      "face": "flat",
+      "move": "squash"
+    },
+    {
+      "text": "Bumped edge",
+      "face": "worried",
+      "move": "wobble"
+    }
+  ],
+  "hold": [
+    {
+      "text": "Long press",
+      "face": "curious",
+      "move": "still"
+    },
+    {
+      "text": "Waiting input",
+      "face": "flat",
+      "move": "still"
+    },
+    {
+      "text": "Any ideas",
+      "face": "curious",
+      "move": "tilt"
+    },
+    {
+      "text": "Stuck here",
+      "face": "confused",
+      "move": "still"
+    }
+  ],
+  "detail": [
+    {
+      "text": "Read the docs",
+      "face": "flat",
+      "move": "nod"
+    },
+    {
+      "text": "Deep dive",
+      "face": "curious",
+      "move": "tilt"
+    },
+    {
+      "text": "Code details",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Project info",
+      "face": "flat",
+      "move": "still"
+    }
+  ],
+  "home": [
+    {
+      "text": "Base camp",
+      "face": "happy",
+      "move": "bounce"
+    },
+    {
+      "text": "Return root",
+      "face": "happy",
+      "move": "nod"
+    },
+    {
+      "text": "Back to start",
+      "face": "happy",
+      "move": "wave"
+    },
+    {
+      "text": "Home sweet home",
+      "face": "hearts",
+      "move": "float"
+    }
+  ]
+}

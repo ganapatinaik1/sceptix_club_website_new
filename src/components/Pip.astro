@@ -1,4 +1,5 @@
-<button class="pip" transition:persist="pip" transition:name="pip" aria-label="Pip. Drag or use arrow keys to move. Click to jump." title="Drag me · Click to jump">
+<button class="pip" transition:persist="pip" transition:name="pip" aria-label="Pip. Drag or use arrow keys to move. Click to jump.">
+<span class="caption" role="status" aria-live="polite"></span>
 <svg viewBox="0 0 40 46" shape-rendering="crispEdges" aria-hidden="true">
  <ellipse cx="20" cy="44" rx="11" ry="1.5" fill="#000000" opacity=".7"/>
  <g class="jump">
@@ -36,12 +37,20 @@
  <path fill="#d0d0d0" d="M11 22h3v1h-3zM26 22h3v1h-3z"/>
  <path fill="#e0e0e0" d="M18 21h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
  </g>
+ <g class="expression" fill="white" fill-rule="evenodd">
+   <path/><path transform="translate(40 0) scale(-1 1)"/>
+ </g>
  </g></g></g>
 </svg>
 </button>
 <style>
 .pip{width:clamp(44px,4.6vw,68px);position:fixed;left:0;top:0;border:0;background:none;padding:0;cursor:grab;z-index:12;touch-action:none;user-select:none;visibility:hidden}
 .pip:active{cursor:grabbing}
+.caption{position:absolute;bottom:calc(100% + 5px);translate:-50% 0;white-space:nowrap;background:#000d;color:white;padding:3px 6px;font:500 11px/1.35 var(--font-mono);pointer-events:none}
+.caption:empty,.expression,.pip[data-mood] .gaze{display:none}
+.caption.below{bottom:auto;top:100%}
+.pip[data-mood] .expression{display:inline}
+.expression{shape-rendering:geometricPrecision}
 .pip.walking .foot{animation:step .42s linear infinite}
 .pip.walking .foot + .foot{animation-delay:-.21s}
 .pip.walking .torso{animation:bob .21s ease-in-out infinite alternate}
@@ -66,82 +75,221 @@ svg{display:block;width:100%;overflow:visible}
 </style>
 <script>
 import {gsap} from 'gsap';
+import {personality} from './pipReactions';
 const pet=document.querySelector<HTMLButtonElement>('.pip')!;
+const pip=personality(pet);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const gaze=pet.querySelector('.gaze')!;
 const sprite=pet.querySelector('svg')!;
-let x=innerWidth*.81, y=0, direction=-1, resting=true;
+let x=0, y=0, direction=1;
+let timer=0, settle=0, maxX=0, maxY=0;
 let drag:{id:number,x:number,y:number}|null=null, moved=false;
-let maxX=0,maxY=0;
+const travel={progress:0};
+
 function place(){
  x=gsap.utils.clamp(0,maxX,x);
  y=gsap.utils.clamp(0,maxY,y);
  pet.style.transform='translate3d('+x+'px,'+y+'px,0)';
+ pip.align(x,y);
 }
-function resize(){
- maxX=document.documentElement.clientWidth-pet.offsetWidth;
- maxY=innerHeight-pet.offsetHeight-12;
- if(resting)y=maxY;
- place();
-}
-resize();
-pet.style.visibility='visible';
-window.addEventListener('resize',resize);
-let timer=0;
 function pause(){
  clearTimeout(timer);
- gsap.killTweensOf(pet);
+ gsap.killTweensOf(travel);
  pet.classList.remove('walking');
 }
-function schedule(delay=2300){
+function schedule(delay=1200+Math.random()*2100){
  pause();
- if(!reduced.matches&&!drag&&!document.hidden)timer=window.setTimeout(walk,delay);
+ if(!reduced.matches&&!drag&&!document.hidden&&!pet.inert&&!scrolling)
+   timer=window.setTimeout(walk,delay);
 }
+
+// Sample clear stretches of the current viewport instead of snapping to headings.
+function obstacles(){
+ return Array.from(document.querySelectorAll('header,main a,main button,main h1,main h2,main p,main small,.domain,.tile,.event,.line'))
+  .map(el=>el.getBoundingClientRect()).filter(r=>r.bottom>0&&r.top<innerHeight&&r.width);
+}
+function route(){
+ const w=pet.offsetWidth,h=pet.offsetHeight;
+ const blocked=obstacles();
+ const paths=[];
+ for(let i=0;i<70;i++){
+  const top=12+Math.random()*Math.max(0,maxY-24);
+  const length=Math.min(maxX*.7,75+Math.random()*220);
+  const start=8+Math.random()*Math.max(0,maxX-length-16);
+  const end=start+length;
+  if(blocked.some(r=>r.left<end+w+4&&r.right>start-4&&r.top<top+h+3&&r.bottom>top-3))continue;
+  paths.push({start,end,top});
+ }
+ return paths;
+}
+
 function walk(){
- if(pet.matches(':hover,:focus-visible'))return schedule(1200);
- if(x<maxX*.18)direction=1;
- if(x>maxX*.82)direction=-1;
- const target=gsap.utils.clamp(8,maxX-8,x+direction*(90+Math.random()*160));
- const from=x;
- pet.classList.add('walking');
+ if(scrolling||pet.inert)return;
+ if(pet.dataset.mood)return schedule();
+ if(pet.matches(':hover,:focus-visible'))return schedule();
+ const paths=route();
+ // Prefer a clear path from the current position. Occasionally explore a new area.
+ const nearby=paths.filter(p=>Math.abs(p.top-y)<55&&p.start-35<x&&p.end+35>x);
+ const path=nearby[0]??paths.sort((a,b)=>Math.abs(a.top-y)-Math.abs(b.top-y))[0];
+ if(!path)return schedule();
+ if(!nearby.length&&(Math.abs(path.top-y)>140||Math.random()<.12)){
+  fade();
+  settle=window.setTimeout(()=>{x=path.start;y=path.top;place();pet.inert=false;
+   gsap.to(pet,{autoAlpha:1,duration:.32,overwrite:true});schedule(500);
+  },180);
+  return;
+ }
+ const tx=x<(path.start+path.end)/2?path.end:path.start;
+ stroll(tx,path.top);
+}
+
+function stroll(tx:number,ty:number,speed=50){
+ const fromX=x,fromY=y;
+ direction=tx>x?1:-1;
  sprite.style.transform='scaleX('+direction+')';
- gsap.to(pet,{duration:Math.abs(target-x)/39,ease:'sine.inOut',
-  onUpdate(){x=from+(target-from)*this.ratio;place()},
-  onComplete(){if(Math.random()<.45)direction*=-1;schedule(2500+Math.random()*3700)}
+ pet.classList.add('walking');
+ gsap.fromTo(travel,{progress:0},{progress:1,
+  duration:Math.max(1,Math.hypot(tx-x,ty-y)/speed),ease:'sine.inOut',
+  onUpdate(){
+   x=fromX+(tx-fromX)*travel.progress;
+   y=fromY+(ty-fromY)*travel.progress;
+   place();
+  },
+  onComplete:()=>schedule()
  });
 }
-schedule(1100);
-pet.onpointerenter=()=>{if(!drag)pause()};
-pet.onpointerleave=()=>{if(!drag)schedule(1800)};
+
+function atFooter(top:number){
+ return top<innerHeight*.38||document.documentElement.scrollHeight-innerHeight-scrollY<4;
+}
+function appear(){
+ if(drag)return;
+ pause();
+ maxX=document.documentElement.clientWidth-pet.offsetWidth;
+ maxY=innerHeight-pet.offsetHeight-10;
+ const footer=document.querySelector('footer')!;
+ if(atFooter(footer.getBoundingClientRect().top)){fade();return}
+ const word=document.querySelector<HTMLElement>('[data-perch]');
+ if(word&&scrollY<8){
+  const rect=word.getBoundingClientRect();
+  x=rect.left+rect.width*.46-pet.offsetWidth/2;
+  y=word.closest('h1')!.getBoundingClientRect().top+parseFloat(getComputedStyle(word).fontSize)*.23-pet.offsetHeight*.94;
+ }else{
+  const path=route()[0];
+  x=path?.start??maxX-12;
+  y=path?.top??maxY;
+ }
+ place();
+ pet.inert=false;
+ gsap.to(pet,{autoAlpha:1,duration:reduced.matches?0:.32,overwrite:true});
+ schedule();
+}
+function fade(){
+ pause();
+ pet.inert=true;
+ gsap.to(pet,{autoAlpha:0,duration:reduced.matches?0:.13,overwrite:true});
+}
+let scrolling=false;
+let lastScroll=scrollY;
+let distance=0,lastComment=-Infinity,lastVisit=-Infinity;
+let cursor:{x:number,y:number}|null=null;
+// Approach a clear patch near the pointer without chasing it or covering a control.
+function visit(){
+ if(!cursor||reduced.matches||performance.now()-lastVisit<8500||pet.matches(':hover,:focus-visible'))return false;
+ const target=cursor;
+ const candidates=route().map(({start,end,top})=>{
+  const tx=gsap.utils.clamp(start,end,target.x-pet.offsetWidth/2);
+  return {tx,top,gap:Math.hypot(tx+pet.offsetWidth/2-target.x,top+pet.offsetHeight/2-target.y)};
+ }).filter(p=>p.gap>52&&p.gap<240&&Math.hypot(p.tx-x,p.top-y)>65);
+ const spot=candidates.sort((a,b)=>a.gap-b.gap)[0];
+ if(!spot)return false;
+ pause();
+ lastVisit=performance.now();
+ stroll(spot.tx,spot.top,Math.max(78,Math.hypot(spot.tx-x,spot.top-y)/3.8));
+ return true;
+}
+function relocate(){
+ if(drag)return;
+ const down=scrollY>lastScroll;
+ const delta=scrollY-lastScroll;
+ lastScroll=scrollY;
+ if(!scrolling){pause();scrolling=true;distance=0}
+ distance+=delta;
+ clearTimeout(settle);
+ // Stay in screen coordinates. Only dodge when something is about to cross Pip.
+ const footerTop=document.querySelector('footer')!.getBoundingClientRect().top;
+ if(atFooter(footerTop)){
+  if(!pet.inert)fade();
+ }else{
+  if(pet.inert){
+   pet.inert=false;
+   gsap.to(pet,{autoAlpha:1,duration:reduced.matches?0:.25,overwrite:true});
+  }
+  if(Math.abs(distance)>100&&performance.now()-lastComment>5500){
+   pip.react(Math.abs(delta)>48?'rush':down?'down':'up');
+   lastComment=performance.now();
+  }
+  const h=pet.offsetHeight,w=pet.offsetWidth;
+  if(y+h>footerTop-8)y=Math.max(8,footerTop-h-8);
+  if(!gsap.isTweening(travel)&&obstacles().some(r=>
+    r.left<x+w&&r.right>x&&r.top<y+h+(down?60:0)&&r.bottom>y-(down?0:60))){
+   const edge=x<maxX/2?3:maxX-3;
+   if(Math.abs(x-edge)>4){
+    const start=x;
+    gsap.fromTo(travel,{progress:0},{progress:1,duration:reduced.matches?0:.32,ease:'power3.out',
+     onUpdate(){x=start+(edge-start)*travel.progress;place()}});
+   }
+  }
+  place();
+ }
+ settle=window.setTimeout(()=>{
+  scrolling=false;
+  if(drag||pet.inert)return;
+  if(!visit())schedule(500+Math.random()*900);
+ },260);
+}
+window.addEventListener('scroll',relocate,{passive:true});
+window.addEventListener('resize',()=>appear());
+document.addEventListener('astro:page-load',()=>{
+ clearTimeout(settle);scrolling=false;
+ lastScroll=scrollY;
+ document.fonts.ready.then(()=>{appear();pip.arrive()});
+});
+pet.onpointerenter=()=>{if(!drag&&!scrolling)pause()};
+pet.onpointerleave=()=>{pip.resetStroke();if(!drag)schedule(1800)};
+pet.onpointermove=()=>{if(!drag)pip.stroke()};
 document.addEventListener('visibilitychange',()=>schedule());
-reduced.addEventListener('change',()=>schedule());
+reduced.addEventListener('change',()=>relocate());
 pet.onpointerdown=e=>{
  if(e.button!==0||drag)return;
  pause();moved=false;
+ pip.start();
  pet.setPointerCapture(e.pointerId);
  drag={id:e.pointerId,x:e.clientX-x,y:e.clientY-y};
 };
 window.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&!drag)cursor={x:e.clientX,y:e.clientY};
  if(drag&&drag.id===e.pointerId){
   const nx=e.clientX-drag.x,ny=e.clientY-drag.y;
   if(!moved&&Math.hypot(nx-x,ny-y)<4)return;
-  moved=true;x=nx;y=ny;resting=false;place();
+  pip.carry(e.clientX,!moved);
+  moved=true;x=nx;y=ny;place();
  }else if(!reduced.matches){
   gaze.setAttribute('transform','translate('+Math.sign(e.clientX-x-pet.offsetWidth/2)*direction+' '+(e.clientY<y?-.7:0)+')');
  }
 });
-pet.onlostpointercapture=()=>{drag=null;schedule(4500)};
+pet.onlostpointercapture=()=>{pip.release(moved);drag=null;scrolling=false;schedule(3500)};
 pet.onkeydown=e=>{
  if(!e.key.startsWith('Arrow'))return;
- e.preventDefault();schedule(4000);resting=false;
+ e.preventDefault();schedule(4000);
  x+=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;
  y+=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;
+ if(!e.repeat)pip.react(x<0||x>maxX||y<0||y>maxY?'edge':'keys');
  place();
 };
 pet.onclick=e=>{
- if((moved&&e.detail)||reduced.matches)return;
+ if(moved&&e.detail)return;
  schedule();
- sprite.animate([{transform:'translateY(0)'},{transform:'translateY(-52%) rotate(12deg)',offset:.4},{transform:'translateY(0)'},{transform:'scaleY(.88)'},{transform:'scaleY(1)'}],{duration:620,easing:'ease-in-out'});
+ pip.tap();
 };
-document.addEventListener('astro:after-swap',resize);
 </script>
