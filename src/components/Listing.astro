@@ -1,0 +1,34 @@
+---
+import {projects} from '../../studio/scripts/projects';
+const {kind='projects',items=projects,full=false}=Astro.props;
+const events=[
+ ['Workshop','Git & GitHub','Collaborative version control and first contributions.'],
+ ['Hackathon','Game Jam','A 24-hour club game development sprint.'],
+ ['Talk','Introduction to FOSS','Software freedom, licenses and community projects.']
+];
+const groups=full?['The Council','The Members','The Alumni']:['The Council'];
+const options=kind==='projects'?[...new Set(projects.map(p=>p.createdDate.slice(0,4)))]:events.map(e=>e[0]);
+---
+<section class="listing">
+{kind!=='projects' && <small>Sample {kind==='events'?'events':'profiles'}</small>}
+{full && kind!=='members' && <div class="filters">{['All', ...options].map((x,i)=><button data-choice={x} aria-pressed={i===0}>{x}</button>)}</div>}
+{kind==='projects' && <div class="tiles">{items.map((p:typeof projects[number])=>
+<a class="tile" href={'/projects/'+p.slug.current} data-group={p.createdDate.slice(0,4)}>
+<small>{p.createdDate.slice(0,4)} · {p.techStack[0]}</small><h3>{p.name} ↗</h3><p>{p.summary}</p>
+</a>)}</div>}
+{kind==='events' && events.map(([type,name,desc],i)=><article class="event" data-group={type}><small>0{i+1} / {type}</small><h3>{name}</h3><p>{desc}</p></article>)}
+{kind==='members' && groups.map((group,i)=><section>{full&&<h2>{group}</h2>}<div class="tiles">{['Web','AI','Game'].map((domain,j)=>
+<article class="tile"><small>{domain}</small><h3>{['Ari','Mira','Dev','Sam','Ira','Jay','Adi','Ria','Ash'][i*3+j]}</h3><p>{i===0?domain+' Lead':domain+' contributor'}</p></article>)}</div></section>)}
+{!full&&kind!=='projects'&&<a class="action" href={'/'+kind}>{kind==='members'?'Meet all members':'All events'} ↗</a>}
+</section>
+<script>
+document.addEventListener('astro:page-load',()=>{
+ for(const filter of document.querySelectorAll<HTMLButtonElement>('[data-choice]')){
+  filter.onclick=()=>{
+   const list=filter.closest('.listing')!;
+   list.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===filter)));
+   list.querySelectorAll<HTMLElement>('[data-group]').forEach(el=>el.hidden=filter.dataset.choice!=='All'&&el.dataset.group!==filter.dataset.choice);
+  };
+ }
+});
+</script>

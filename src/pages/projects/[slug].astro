@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {projects} from '../../../studio/scripts/projects';
+export function getStaticPaths(){
+ return projects.map(project=>({params:{slug:project.slug.current},props:{project}}));
+}
+const {project}=Astro.props;
+---
+<Layout title={project.name}>
+ <article class="wrap">
+ <small>{project.createdDate} · {project.status}</small>
+ <p>{project.description}</p>
+ <p><code>{project.techStack.join(' / ')}</code></p>
+ <a class="action" href="/projects">← All projects</a>
+ {project.githubLink&&<a class="action" href={project.githubLink} target="_blank" rel="noopener">GitHub ↗</a>}
+ {project.liveDemoLink&&<a class="action" href={project.liveDemoLink} target="_blank" rel="noopener">Live demo ↗</a>}
+ </article>
+</Layout>

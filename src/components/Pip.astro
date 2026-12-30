@@ -1,0 +1,96 @@
+---
+const {mini=false}=Astro.props;
+---
+<button class:list={['pip',{mini}]} transition:name="pip" aria-label="Play with Pip" title="Play with Pip">
+<svg viewBox="0 0 40 46" shape-rendering="crispEdges" aria-hidden="true">
+ <ellipse cx="20" cy="44" rx="11" ry="1.5" fill="#000000" opacity=".7"/>
+ <g class="jump">
+ <g fill="#101010" stroke="#101010" stroke-width="1.6">
+ <path class="foot" d="M13 38h5v5h-7v-3h2z" fill="#c0c0c0"/>
+ <path class="foot" d="M22 38h5v2h2v3h-7z" fill="#d0d0d0"/>
+ </g>
+ <g class="torso">
+ <path d="M12 30h16v9H12z" fill="#202020"/>
+ <path d="M14 31h12v7H14z" fill="#f0f0f0"/>
+ <path d="M14 33h2v4h10v1H14z" fill="#a0a0a0"/>
+ <path d="M17 34h2v1h2v-1h2v2h-2v1h-2v-1h-2z" fill="#404040"/>
+ <g class="arm"><path d="M9 30h5v7H8v-5h1z" fill="#202020"/><path d="M10 31h3v5H9v-3h1z" fill="#d0d0d0"/></g>
+ <g class="wave"><path d="M26 30h5v2h1v5h-6z" fill="#202020"/><path d="M27 31h3v2h1v3h-4z" fill="#f0f0f0"/></g>
+ <path class="scarf" fill="#b0b0b0" d="M14 29H8v-2H3v2H0v3h6v2h4v-2h4z"/>
+ <path fill="#c0c0c0" d="M11 28h18v4H11z"/><path fill="#d0d0d0" d="M16 30h12v1H16z"/>
+ <g class="head">
+ <g class="sprout">
+ <path d="M19 11V7h-2V5h2v1h2V4h2v3h-2v4z" fill="#c0c0c0"/>
+ <path d="M18 6h-6V5H9V2h6v1h2v1h1z" fill="#c0c0c0"/>
+ <path d="M10 2h5v1h-5zM15 3h2v1h-2z" fill="#e0e0e0"/>
+ <path d="M21 6V3h2V1h7v3h-2v2z" fill="#d0d0d0"/>
+ <path d="M23 3V1h6v1h-4v1z" fill="#f0f0f0"/>
+ </g>
+ <path fill="#202020" d="M8 9h24v2h3v3h2v4h2v8h-4v2h-3v2H8v-2H5v-2H1v-8h2v-4h2v-3h3z"/>
+ <path fill="#c0c0c0" d="M9 10h22v2h3v3h1v10h-2v2h-2v2H9v-2H6v-2H5V15h1v-3h3z"/>
+ <path fill="#f0f0f0" d="M9 10h22v2h2v2h1v10h-2v2h-2v1H10v-1H8v-2H6V15h1v-3h2z"/>
+ <path fill="#ffffff" d="M9 10h22v1H10v2H8v3H7v-4h2z"/>
+ <path fill="#c0c0c0" d="M2 18h3v7H2zM35 18h3v7h-3z"/>
+ <path fill="#e0e0e0" d="M2 18h3v2H2zM35 18h3v2h-3z"/>
+ <path fill="#303030" d="M11 14h18v1h2v2h1v6h-2v2H10v-2H8v-6h1v-2h2z"/>
+ <path fill="#101010" d="M11 16h18v1h2v6h-2v1H11v-1H9v-6h2z"/>
+ <g class="gaze">
+ <path class="eyes" fill="#f0f0f0" d="M13 17h3v5h-3zM24 17h3v5h-3z"/>
+ <path fill="#d0d0d0" d="M11 22h3v1h-3zM26 22h3v1h-3z"/>
+ <path fill="#e0e0e0" d="M18 21h1v1h2v-1h1v1h-1v1h-2v-1h-1z"/>
+ </g>
+ </g></g></g>
+</svg>
+</button>
+<style>
+.pip{width:clamp(40px,5vw,74px);position:absolute;right:3%;bottom:-1.5vw;border:0;background:none;padding:0;cursor:pointer;z-index:2;touch-action:manipulation}
+svg{display:block;width:100%;overflow:visible}
+.mini{right:0;bottom:14px}
+.jump,.torso,.head,.eyes,.sprout,.wave,.scarf{transform-box:fill-box;transform-origin:center bottom}
+.eyes{transform-origin:center}.wave{transform-origin:top left}.scarf{transform-origin:right}
+@media(prefers-reduced-motion:no-preference){
+.torso{animation:breathe 2.6s ease-in-out infinite alternate}
+.eyes{animation:blink 4.7s infinite}
+.sprout{animation:sway 2s ease-in-out alternate infinite}
+.scarf{animation:sway 1.3s ease-in-out alternate-reverse infinite}
+.gaze{transition:transform .18s}
+.pip:hover .wave,.waving .wave{animation:hello .35s ease-in-out infinite alternate}
+@keyframes hello{from{transform:rotate(-88deg)}to{transform:rotate(-125deg)}}
+@keyframes breathe{to{transform:translateY(-.8px)}}
+@keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.07)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(10deg)}}
+}
+</style>
+<script>
+import {gsap} from 'gsap';
+document.addEventListener('astro:page-load',()=>{
+ const pet=document.querySelector<HTMLElement>('.pip');
+ if(!pet)return;
+ const motion=gsap.matchMedia();
+ motion.add('(prefers-reduced-motion: no-preference)',()=>{
+  const jump=pet.querySelector('.jump')!, gaze=pet.querySelector('.gaze')!;
+  const controller=new AbortController(),{signal}=controller;
+  const hop=()=>gsap.timeline().to(jump,{scaleY:.77,scaleX:1.12,duration:.13}).to(jump,{y:-11,rotation:9,scaleY:1.06,scaleX:1,duration:.35,ease:'power2.out'}).to(jump,{y:0,rotation:0,scaleY:1,duration:.46,ease:'bounce.out'});
+  function play(){
+   if(gsap.isTweening(jump))return;
+   hop();
+   pet.classList.add('waving');
+   setTimeout(()=>pet.classList.remove('waving'),1200);
+  }
+  pet.addEventListener('click',play,{signal});
+  window.addEventListener('pointermove',e=>{
+   const rect=pet.getBoundingClientRect();
+   const x=Math.max(-1,Math.min(1,(e.clientX-rect.left-rect.width/2)/110));
+   gaze.setAttribute('transform','translate('+x+' '+(e.clientY<rect.top?-.7:0)+')');
+  },{signal});
+  
+  const timer=setInterval(()=>{
+   if(document.hidden||pet.matches(':hover')||pet.getBoundingClientRect().bottom<0)return;
+   pet.classList.add("waving"); setTimeout(()=>pet.classList.remove("waving"),950);
+   
+  },24000);
+  return ()=>{clearInterval(timer);controller.abort();gsap.killTweensOf([pet,jump])};
+ });
+ document.addEventListener('astro:before-swap',()=>motion.revert(),{once:true});
+});
+</script>

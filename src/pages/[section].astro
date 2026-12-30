@@ -1,19 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
-// Remove each placeholder as its dedicated route ships.
-export function getStaticPaths() {
-  return ['Projects', 'Events', 'Members'].map(title => ({
-    params: { section: title.toLowerCase() },
-    props: { title },
-  }));
+import Listing from '../components/Listing.astro';
+export function getStaticPaths(){
+ return ['Projects','Events','Members'].map(title=>({params:{section:title.toLowerCase()},props:{title}}));
 }
-const { title } = Astro.props;
 ---
-
-<Layout title={title + ' — SCEPTIX'}>
-  <section class="grid min-h-screen place-content-center text-center">
-    <h1 class="m-0 text-5xl sm:text-8xl">{title}</h1>
-    <p class="font-mono text-muted">Coming soon</p>
-  </section>
+<Layout title={Astro.props.title}>
+ <div class="wrap"><Listing kind={Astro.params.section} full /></div>
 </Layout>
