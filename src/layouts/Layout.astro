@@ -4,7 +4,7 @@ import Pip from '../components/Pip.astro';
 import {ClientRouter} from 'astro:transitions';
 import logo from '../assets/sceptix-logo-white.png';
 import '../styles/global.css';
-const { title = 'SCEPTIX' } = Astro.props;
+const { title = 'The Sceptix Club' } = Astro.props;
 const home = Astro.url.pathname === '/';
 ---
 <!doctype html>
@@ -18,8 +18,8 @@ const home = Astro.url.pathname === '/';
 <ClientRouter />
 </head>
 <body>
-<header class="top">
-<a href="/" class="brand"><img src={logo.src} alt="" width="38" height="38"/>Sceptix</a>
+<header class="top" transition:name="navigation">
+<a href="/" class="brand"><img src={logo.src} alt="" width="38" height="38"/>The Sceptix Club</a>
 <nav>{['Home','Projects','Events','Members'].map(label=>{
 const href=label==='Home'?'/':'/'+label.toLowerCase();
 return <a href={href} aria-current={(href==='/'?home:Astro.url.pathname.startsWith(href))?'page':undefined}>{label}</a>
@@ -27,9 +27,11 @@ return <a href={href} aria-current={(href==='/'?home:Astro.url.pathname.startsWi
 <a class="git" href="https://github.com/sceptix-club" target="_blank" rel="noopener">GitHub ↗</a>
 </header>
 <main>
-{!home && <div class="pageTitle wrap"><h1>{title}</h1><Pip mini /></div>}
+{!home && <div class="pageTitle wrap"><h1>{title}</h1></div>}
 <slot />
 </main>
 <Footer />
+<Pip />
+<script>import "../motion";</script>
 </body>
 </html>

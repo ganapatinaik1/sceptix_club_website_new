@@ -1,7 +1,4 @@
----
-const {mini=false}=Astro.props;
----
-<button class:list={['pip',{mini}]} transition:name="pip" aria-label="Play with Pip" title="Play with Pip">
+<button class="pip" transition:persist="pip" transition:name="pip" aria-label="Pip. Drag or use arrow keys to move. Click to jump." title="Drag me · Click to jump">
 <svg viewBox="0 0 40 46" shape-rendering="crispEdges" aria-hidden="true">
  <ellipse cx="20" cy="44" rx="11" ry="1.5" fill="#000000" opacity=".7"/>
  <g class="jump">
@@ -43,9 +40,15 @@ const {mini=false}=Astro.props;
 </svg>
 </button>
 <style>
-.pip{width:clamp(40px,5vw,74px);position:absolute;right:3%;bottom:-1.5vw;border:0;background:none;padding:0;cursor:pointer;z-index:2;touch-action:manipulation}
+.pip{width:clamp(44px,4.6vw,68px);position:fixed;left:0;top:0;border:0;background:none;padding:0;cursor:grab;z-index:12;touch-action:none;user-select:none;visibility:hidden}
+.pip:active{cursor:grabbing}
+.pip.walking .foot{animation:step .42s linear infinite}
+.pip.walking .foot + .foot{animation-delay:-.21s}
+.pip.walking .torso{animation:bob .21s ease-in-out infinite alternate}
+@keyframes step{0%,100%{transform:translate(-2px,0)}50%{transform:translate(2px,0)}75%{transform:translate(0,-3px)}}
+@keyframes bob{to{transform:translateY(-1.4px) rotate(2deg)}}
 svg{display:block;width:100%;overflow:visible}
-.mini{right:0;bottom:14px}
+
 .jump,.torso,.head,.eyes,.sprout,.wave,.scarf{transform-box:fill-box;transform-origin:center bottom}
 .eyes{transform-origin:center}.wave{transform-origin:top left}.scarf{transform-origin:right}
 @media(prefers-reduced-motion:no-preference){
@@ -63,34 +66,82 @@ svg{display:block;width:100%;overflow:visible}
 </style>
 <script>
 import {gsap} from 'gsap';
-document.addEventListener('astro:page-load',()=>{
- const pet=document.querySelector<HTMLElement>('.pip');
- if(!pet)return;
- const motion=gsap.matchMedia();
- motion.add('(prefers-reduced-motion: no-preference)',()=>{
-  const jump=pet.querySelector('.jump')!, gaze=pet.querySelector('.gaze')!;
-  const controller=new AbortController(),{signal}=controller;
-  const hop=()=>gsap.timeline().to(jump,{scaleY:.77,scaleX:1.12,duration:.13}).to(jump,{y:-11,rotation:9,scaleY:1.06,scaleX:1,duration:.35,ease:'power2.out'}).to(jump,{y:0,rotation:0,scaleY:1,duration:.46,ease:'bounce.out'});
-  function play(){
-   if(gsap.isTweening(jump))return;
-   hop();
-   pet.classList.add('waving');
-   setTimeout(()=>pet.classList.remove('waving'),1200);
-  }
-  pet.addEventListener('click',play,{signal});
-  window.addEventListener('pointermove',e=>{
-   const rect=pet.getBoundingClientRect();
-   const x=Math.max(-1,Math.min(1,(e.clientX-rect.left-rect.width/2)/110));
-   gaze.setAttribute('transform','translate('+x+' '+(e.clientY<rect.top?-.7:0)+')');
-  },{signal});
-  
-  const timer=setInterval(()=>{
-   if(document.hidden||pet.matches(':hover')||pet.getBoundingClientRect().bottom<0)return;
-   pet.classList.add("waving"); setTimeout(()=>pet.classList.remove("waving"),950);
-   
-  },24000);
-  return ()=>{clearInterval(timer);controller.abort();gsap.killTweensOf([pet,jump])};
+const pet=document.querySelector<HTMLButtonElement>('.pip')!;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const gaze=pet.querySelector('.gaze')!;
+const sprite=pet.querySelector('svg')!;
+let x=innerWidth*.81, y=0, direction=-1, resting=true;
+let drag:{id:number,x:number,y:number}|null=null, moved=false;
+let maxX=0,maxY=0;
+function place(){
+ x=gsap.utils.clamp(0,maxX,x);
+ y=gsap.utils.clamp(0,maxY,y);
+ pet.style.transform='translate3d('+x+'px,'+y+'px,0)';
+}
+function resize(){
+ maxX=document.documentElement.clientWidth-pet.offsetWidth;
+ maxY=innerHeight-pet.offsetHeight-12;
+ if(resting)y=maxY;
+ place();
+}
+resize();
+pet.style.visibility='visible';
+window.addEventListener('resize',resize);
+let timer=0;
+function pause(){
+ clearTimeout(timer);
+ gsap.killTweensOf(pet);
+ pet.classList.remove('walking');
+}
+function schedule(delay=2300){
+ pause();
+ if(!reduced.matches&&!drag&&!document.hidden)timer=window.setTimeout(walk,delay);
+}
+function walk(){
+ if(pet.matches(':hover,:focus-visible'))return schedule(1200);
+ if(x<maxX*.18)direction=1;
+ if(x>maxX*.82)direction=-1;
+ const target=gsap.utils.clamp(8,maxX-8,x+direction*(90+Math.random()*160));
+ const from=x;
+ pet.classList.add('walking');
+ sprite.style.transform='scaleX('+direction+')';
+ gsap.to(pet,{duration:Math.abs(target-x)/39,ease:'sine.inOut',
+  onUpdate(){x=from+(target-from)*this.ratio;place()},
+  onComplete(){if(Math.random()<.45)direction*=-1;schedule(2500+Math.random()*3700)}
  });
- document.addEventListener('astro:before-swap',()=>motion.revert(),{once:true});
+}
+schedule(1100);
+pet.onpointerenter=()=>{if(!drag)pause()};
+pet.onpointerleave=()=>{if(!drag)schedule(1800)};
+document.addEventListener('visibilitychange',()=>schedule());
+reduced.addEventListener('change',()=>schedule());
+pet.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ pause();moved=false;
+ pet.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX-x,y:e.clientY-y};
+};
+window.addEventListener('pointermove',e=>{
+ if(drag&&drag.id===e.pointerId){
+  const nx=e.clientX-drag.x,ny=e.clientY-drag.y;
+  if(!moved&&Math.hypot(nx-x,ny-y)<4)return;
+  moved=true;x=nx;y=ny;resting=false;place();
+ }else if(!reduced.matches){
+  gaze.setAttribute('transform','translate('+Math.sign(e.clientX-x-pet.offsetWidth/2)*direction+' '+(e.clientY<y?-.7:0)+')');
+ }
 });
+pet.onlostpointercapture=()=>{drag=null;schedule(4500)};
+pet.onkeydown=e=>{
+ if(!e.key.startsWith('Arrow'))return;
+ e.preventDefault();schedule(4000);resting=false;
+ x+=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0;
+ y+=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;
+ place();
+};
+pet.onclick=e=>{
+ if((moved&&e.detail)||reduced.matches)return;
+ schedule();
+ sprite.animate([{transform:'translateY(0)'},{transform:'translateY(-52%) rotate(12deg)',offset:.4},{transform:'translateY(0)'},{transform:'scaleY(.88)'},{transform:'scaleY(1)'}],{duration:620,easing:'ease-in-out'});
+};
+document.addEventListener('astro:after-swap',resize);
 </script>

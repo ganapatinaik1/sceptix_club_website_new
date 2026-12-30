@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Pip from '../components/Pip.astro';
+
 import {domains} from '../../studio/scripts/domains';
 import {projects} from '../../studio/scripts/projects';
 import Listing from '../components/Listing.astro';
@@ -8,10 +8,11 @@ import Listing from '../components/Listing.astro';
 <Layout>
 <section class="hero">
  <div class="intro">
-   <div class="line"><span>FOSS CLUB &nbsp; / &nbsp; SJEC</span><Pip/></div>
-   <h1>SCEPTIX</h1>
-   <div class="mission"><p>Liberate the Mind</p><span>A student community building free and open source software at SJEC, Mangaluru.</span></div>
+   <div class="line">FOSS CLUB &nbsp; / &nbsp; SJEC</div>
+   <h1 aria-label="The Sceptix Club"><span>The Sceptix</span> <span>Club</span></h1>
+   <p>Liberate the Mind</p>
  </div>
+ <button class="sculpture" aria-label="Spin the knot"><canvas width="900" height="900"></canvas></button>
  <a class="descend" href="#club">Scroll to explore <span>↓</span></a>
 </section>
 <section class="wrap about" id="club">
@@ -34,29 +35,29 @@ import Listing from '../components/Listing.astro';
 </section>
 </Layout>
 <style>
-.hero{position:relative;min-height:max(540px,100svh);display:grid;place-items:center}
-.intro{width:min(88vw,142svh)}
-.line,.mission{display:flex;align-items:end;justify-content:space-between;position:relative}
-.line,.descend{font:12px var(--font-mono);letter-spacing:.09em;color:#aaa;text-transform:uppercase}
-.line{height:72px}
-h1{font:800 min(21.1vw,34svh)/.89 Inter,sans-serif;letter-spacing:-.033em;margin:.05em 0 .09em -.04em;color:#fafafa}
-.mission{align-items:start;border-top:1px solid #333;padding-top:22px;gap:20px}
-.mission p{font:500 clamp(24px,3.25vw,62px)/1 var(--font-heading);letter-spacing:-.055em;margin:0}
-.mission span{font:400 clamp(14px,1.2vw,19px)/1.5 Inter,sans-serif;max-width:35ch;color:#bbb}
-.descend{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;white-space:nowrap;display:flex;align-items:center;gap:12px}
-.descend span{color:#fff;font-size:20px}
+.hero{position:relative;min-height:max(580px,100svh);display:flex;align-items:center;isolation:isolate;overflow:clip}
+.intro{width:88%;margin:auto;pointer-events:none;z-index:1}
+.line,.descend{font:12px var(--font-mono);letter-spacing:.12em;color:#bbb;text-transform:uppercase}
+h1{font:600 9.25vw/.94 var(--font-sans);letter-spacing:-.068em;margin:.27em 0 .3em -.055em}
+h1 span{display:block;transform-origin:left bottom}
+.intro p{font:400 clamp(21px,2.15vw,42px)/1 var(--font-heading);letter-spacing:-.04em;margin:0}
+.sculpture{padding:0;border:0;background:none;position:absolute;right:0;width:49vw;cursor:pointer;perspective:900px}
+canvas{display:block;width:100%;height:auto}
+.descend{position:absolute;bottom:5%;left:6%;display:flex;gap:18px;align-items:center;font-size:11px}
+.descend span{font-size:21px;color:white;animation:nod 2s ease-in-out infinite}
+@keyframes nod{50%{transform:translateY(6px)}}
 .about{padding-top:100px}
 .about p{max-width:610px}
 .domain{display:grid;grid-template-columns:10% 32% auto;align-items:center;border-top:1px solid #333;padding:22px 0}
 .domain strong{font:500 clamp(24px,3vw,52px) var(--font-heading)}
 .domain span{color:#ccc}
 .explore{display:flex;flex-wrap:wrap;gap:2rem;font-size:1.3rem}
-@media(max-width:700px){.mission{display:grid;gap:12px}.mission p{font-size:9vw}.domain span{font-size:13px}.line{font-size:10px}.intro{padding-bottom:40px}.domain{grid-template-columns:10% 35% auto}}
-@supports (animation-timeline: view()){
- @media(prefers-reduced-motion:no-preference){
-  .hero{view-timeline:--hero;overflow:clip}
-  .intro{animation:drift linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%}
-  @keyframes drift{to{transform:translateY(12svh) scale(.96)}}
- }
+@media(max-width:780px){
+ .hero{flex-direction:column;justify-content:center;gap:4px;padding:122px 0 82px;box-sizing:border-box;min-height:100svh}
+ .intro{margin:0 auto}
+ h1{font-size:16vw}
+ .sculpture{position:relative;width:min(86vw,43svh)}
+ .domain span{font-size:13px}.line{font-size:10px}.domain{grid-template-columns:10% 35% auto}
 }
+@media(prefers-reduced-motion:reduce){.descend span{animation:none}}
 </style>
