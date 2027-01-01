@@ -1,22 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Image } from 'astro:assets';
-import logo from '../assets/sceptix-logo-white.png';
+import Hero from '../components/hero/Hero.astro';
 
 import {domains} from '../../studio/scripts/domains';
 import {projects} from '../../studio/scripts/projects';
 import Listing from '../components/Listing.astro';
 ---
 <Layout>
-<section class="hero">
- <div class="intro">
-   <div class="line">FOSS CLUB &nbsp; / &nbsp; SJEC</div>
-   <h1 aria-label="The Sceptix Club"><span>The <b data-perch>Sceptix</b></span> <span>Club</span></h1>
-   <p>Liberate the Mind</p>
- </div>
- <button class="hero-logo" aria-label="Spin the Sceptix logo"><Image src={logo} alt="" width={1200} height={1200} loading="eager" /></button>
- <a class="descend" href="#club">Scroll to explore <span>↓</span></a>
-</section>
+<Hero />
 <section class="wrap about" id="club">
  <small>About the club</small>
  <h2 class="statement">
@@ -40,19 +31,6 @@ import Listing from '../components/Listing.astro';
 </section>
 </Layout>
 <style>
-.hero{position:relative;min-height:max(580px,100svh);display:flex;align-items:center;isolation:isolate;overflow:clip}
-.intro{width:50%;margin-left:6%;pointer-events:none}
-.hero-logo{width:min(35vw,59svh);margin:0 6% 0 auto;perspective:850px;cursor:pointer;border:none;background:none;padding:0}
-.hero-logo img{display:block;width:100%;height:auto;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.hero-logo{cursor:default}}
-.line,.descend{font:12px var(--font-mono);letter-spacing:.12em;color:#bbb;text-transform:uppercase}
-h1{font:600 min(9.25vw,16svh)/.94 var(--font-sans);letter-spacing:-.068em;margin:.27em 0 .3em -.055em}
-h1 span{display:block;transform-origin:left bottom}
-h1 b{font:inherit}
-.intro p{font:400 clamp(21px,2.15vw,42px)/1 var(--font-heading);letter-spacing:-.04em;margin:0}
-.descend{position:absolute;bottom:5%;left:6%;display:flex;gap:18px;align-items:center;font-size:11px}
-.descend span{font-size:21px;color:white;animation:nod 2s ease-in-out infinite}
-@keyframes nod{50%{transform:translateY(6px)}}
 .about{padding-top:100px}
 .statement span{display:inline-block}
 .about p{max-width:610px}
@@ -61,11 +39,6 @@ h1 b{font:inherit}
 .domain span{color:#ccc}
 .explore{display:flex;flex-wrap:wrap;gap:2rem;font-size:1.3rem}
 @media(max-width:780px){
- .hero{flex-direction:column;justify-content:center;gap:4px;padding:122px 0 82px;box-sizing:border-box;min-height:100svh}
- .intro{width:88%;margin:0 auto}
- .hero-logo{width:min(56vw,33svh);margin:4svh auto 0}
- h1{font-size:16vw}
- .domain span{font-size:13px}.line{font-size:10px}.domain{grid-template-columns:10% 35% auto}
+ .domain span{font-size:13px}.domain{grid-template-columns:10% 35% auto}
 }
-@media(prefers-reduced-motion:reduce){.descend span{animation:none}}
 </style>

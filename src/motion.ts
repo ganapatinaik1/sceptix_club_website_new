@@ -17,21 +17,55 @@ document.addEventListener('astro:page-load', () => {
     const logo = document.querySelector<HTMLButtonElement>('.hero-logo');
     if (logo) {
       logo.disabled = false;
-      const image = logo.querySelector('img')!;
-      const tiltX = gsap.quickTo(image, 'rotationX', { duration: .55, ease: 'power3.out' });
-      const tiltY = gsap.quickTo(image, 'rotationY', { duration: .55, ease: 'power3.out' });
+      const image = logo.querySelector('.screen-logo')!;
+      const machine = logo.querySelector('.machine')!;
+      const sparks = logo.querySelectorAll('.spark');
+      const keys = logo.querySelectorAll('.key');
       const { signal } = controller;
-      logo.addEventListener('pointermove', event => {
-        const rect = logo.getBoundingClientRect();
-        tiltX((.5 - (event.clientY - rect.top) / rect.height) * 42);
-        tiltY(((event.clientX - rect.left) / rect.width - .5) * 42);
+      const hero = logo.closest<HTMLElement>('.hero')!;
+      const drift = gsap.quickTo(machine, 'rotation', {
+        duration: .65, ease: 'power3.out', transformOrigin: '50% 90%',
+      });
+      const slide = gsap.quickTo('.satellites', 'x', { duration: .8 });
+      hero.addEventListener('pointermove', (event: PointerEvent) => {
+        const offset = event.clientX / innerWidth - .5;
+        drift(offset * 8);
+        slide(-offset * 34);
       }, { signal });
-      logo.addEventListener('pointerleave', () => { tiltX(0); tiltY(0); }, { signal });
+      hero.addEventListener('pointerleave', () => { drift(0); slide(0); }, { signal });
+
+      gsap.timeline()
+        .from(machine, { x: 55, rotation: 10, opacity: 0, duration: .85,
+          transformOrigin: '50% 90%', ease: 'back.out(1.4)' })
+        .from(image, { scaleY: .01, transformOrigin: 'center', duration: .35 }, '-=.42');
+      const idle = gsap.timeline({ repeat: -1 });
+      idle.to(sparks, { scale: .24, rotation: 90, transformOrigin: 'center', duration: 1.25,
+        stagger: .32, ease: 'sine.inOut', yoyo: true, repeat: 1 })
+        .to('.code', { rotation: -24, transformOrigin: 'center', duration: 2.05,
+          ease: 'sine.inOut', yoyo: true, repeat: 1 }, 0);
+      const typing = gsap.timeline({ repeat: -1, repeatDelay: 2 });
+      [14, 19, 30, 4, 33, 41].forEach((index, i) => {
+        typing.to(keys[index], { y: 3, fill: '#777', duration: .085, repeat: 1, yoyo: true }, i * .16);
+      });
+      typing.to('.light', { fill: '#fff', duration: .1, repeat: 5, yoyo: true }, 0);
+      const spin = gsap.timeline({ paused: true })
+        .to(image, { rotation: 360, transformOrigin: 'center', duration: 1.1, ease: 'power3.inOut' })
+        .to('.rays', { scale: 1.65, transformOrigin: 'right bottom', duration: .28,
+          yoyo: true, repeat: 1 }, .25)
+        .to(keys, { y: 3, fill: '#222', duration: .12, repeat: 1, yoyo: true,
+          stagger: .014 }, 0);
       logo.addEventListener('click', () => {
-        gsap.to(image, { rotation: '+=360', duration: 1.4, ease: 'power3.inOut', overwrite: 'auto' });
+        typing.pause(0);
+        spin.restart().eventCallback('onComplete', () => typing.restart());
       }, { signal });
-      gsap.to(logo, {
-        rotation: 32, ease: 'none',
+      const visibility = new IntersectionObserver(([entry]) => {
+        idle.paused(!entry.isIntersecting);
+        typing.paused(!entry.isIntersecting || spin.isActive());
+      });
+      visibility.observe(hero);
+      signal.addEventListener('abort', () => visibility.disconnect());
+      gsap.to('.satellites', {
+        y: -95, ease: 'none',
         scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
       });
       gsap.to('.intro', {
@@ -58,7 +92,7 @@ document.addEventListener('astro:page-load', () => {
     return () => {
       scroll.destroy();
       controller.abort();
-      if (logo) gsap.killTweensOf(logo.querySelector('img'));
+
     };
   });
   document.addEventListener('astro:before-swap', () => media.revert(), { once: true });

@@ -1,0 +1,34 @@
+---
+import Computer from './Computer.astro';
+---
+<section class="hero">
+  <div class="intro">
+    <h1 aria-label="The Sceptix Club"><span>The <b data-perch>Sceptix</b></span> <span>Club</span></h1>
+    <p>Free and <span>open source</span> software club<br/>at SJEC, Mangaluru.</p>
+  </div>
+  <Computer />
+  <div class="baseline">
+    <a href="#club"><span>↓</span> Scroll to explore</a>
+    <span>Liberate the Mind</span>
+  </div>
+</section>
+<style>
+  .hero{position:relative;min-height:max(670px,100svh);display:flex;align-items:center;justify-content:space-between;padding:100px 5% 88px;box-sizing:border-box;overflow:clip}
+  .intro{margin-left:1%}
+  h1{font:600 min(9.25vw,16svh)/.94 var(--font-sans);letter-spacing:-.068em;margin:.27em 0 .3em -.055em}
+  h1 span{display:block;white-space:nowrap;transform-origin:left bottom}
+  h1 b{font:inherit}
+  .intro p{font:400 clamp(16px,1.38vw,24px)/1.38 var(--font-heading);letter-spacing:-.025em;margin:0;color:#ccc}
+  .baseline{position:absolute;bottom:4%;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#bbb}
+  .baseline a{display:flex;gap:12px;align-items:center}
+  .intro p span,.baseline a span,.baseline a:hover{color:var(--accent)}
+  .baseline a span{font-size:20px}
+  @media(max-width:880px){.hero{padding-top:158px}}
+  @media(max-width:780px){
+    .hero{flex-direction:column;justify-content:center;gap:12px;padding:163px 0 66px}
+    .intro{margin:0;width:87%}
+    h1{font-size:min(16vw,11svh)}
+    .intro p{margin-top:26px;font-size:15px}
+    .baseline{font-size:9px;bottom:16px}
+  }
+</style>
