@@ -1,5 +1,3 @@
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -12,7 +10,6 @@ document.addEventListener('astro:page-load', () => {
     if (logo) logo.disabled = true;
   });
   media.add('(prefers-reduced-motion: no-preference)', () => {
-    const scroll = new Lenis({ autoRaf: true, lerp: .115, syncTouch: false });
     const controller = new AbortController();
     const logo = document.querySelector<HTMLButtonElement>('.hero-logo');
     if (logo) {
@@ -90,9 +87,7 @@ document.addEventListener('astro:page-load', () => {
       });
     });
     return () => {
-      scroll.destroy();
       controller.abort();
-
     };
   });
   document.addEventListener('astro:before-swap', () => media.revert(), { once: true });

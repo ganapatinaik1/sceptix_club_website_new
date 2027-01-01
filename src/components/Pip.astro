@@ -230,17 +230,14 @@ function relocate(){
    lastComment=performance.now();
   }
   const h=pet.offsetHeight,w=pet.offsetWidth;
-  if(y+h>footerTop-8)y=Math.max(8,footerTop-h-8);
-  if(!gsap.isTweening(travel)&&obstacles().some(r=>
+  if(y+h>footerTop-8){y=Math.max(8,footerTop-h-8);place()}
+  const edge=x<maxX/2?3:maxX-3;
+  if(Math.abs(x-edge)>4&&!gsap.isTweening(travel)&&obstacles().some(r=>
     r.left<x+w&&r.right>x&&r.top<y+h+(down?60:0)&&r.bottom>y-(down?0:60))){
-   const edge=x<maxX/2?3:maxX-3;
-   if(Math.abs(x-edge)>4){
     const start=x;
     gsap.fromTo(travel,{progress:0},{progress:1,duration:reduced.matches?0:.32,ease:'power3.out',
      onUpdate(){x=start+(edge-start)*travel.progress;place()}});
-   }
   }
-  place();
  }
  settle=window.setTimeout(()=>{
   scrolling=false;
@@ -249,7 +246,17 @@ function relocate(){
  },260);
 }
 window.addEventListener('scroll',relocate,{passive:true});
-window.addEventListener('resize',()=>appear());
+let viewportWidth=innerWidth;
+window.addEventListener('resize',()=>{
+ // Browser chrome opening or closing on mobile should not reroll Pip's route.
+ if(innerWidth===viewportWidth){
+  maxY=innerHeight-pet.offsetHeight-10;
+  if(y>maxY)place();
+  return;
+ }
+ viewportWidth=innerWidth;
+ appear();
+});
 document.addEventListener('astro:page-load',()=>{
  clearTimeout(settle);scrolling=false;
  lastScroll=scrollY;

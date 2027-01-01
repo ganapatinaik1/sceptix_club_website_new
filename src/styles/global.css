@@ -67,7 +67,7 @@ main h3{font-size:26px;line-height:1.1;margin:18px 0 8px}
  .git{padding:8px 12px}
 }
 @media(prefers-reduced-motion:no-preference){
- html:not(.lenis){scroll-behavior:smooth}
+ html:has(:target){scroll-behavior:smooth}
 
  ::view-transition-group(pip),::view-transition-group(navigation){z-index:5;animation-duration:.48s}
  ::view-transition-old(root){animation:depart .66s cubic-bezier(.7,0,.2,1) both}
@@ -76,8 +76,8 @@ main h3{font-size:26px;line-height:1.1;margin:18px 0 8px}
  @keyframes arrive{from{clip-path:inset(100% 0 0);transform:translateY(12%)}to{clip-path:inset(0);transform:none}}
  .top nav a:before{content:'';position:absolute;bottom:5px;background:white;height:1px;width:100%;transform:scaleX(0);transition:transform .35s;transform-origin:left}
  .top nav a:hover:before{transform:scaleX(1)}
- .domain{transition:padding .36s,background-color .36s,color .36s}
- .domain:hover{padding-inline:2%;background:#fff;color:#000}
+ .domain{transition:background-color .36s,color .36s}
+ .domain:hover{background:#fff;color:#000}
  .domain:hover :is(span,small){color:#111}
  .action,.git,.filters button{transition:background-color .3s,color .3s,transform .3s}
  .top .git:hover,.filters button:hover{background:var(--accent);color:black}
